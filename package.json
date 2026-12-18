@@ -1,0 +1,18 @@
+{
+  "name": "student-entry-exit-attendance-system",
+  "version": "2.0.0",
+  "description": "Student Entry & Exit Attendance System with QR Scanner and MongoDB",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "connect-mongo": "^6.0.0",
+    "ejs": "^3.1.10",
+    "express": "^4.21.2",
+    "express-session": "^1.18.1",
+    "mongodb": "^6.13.0"
+  }
+}

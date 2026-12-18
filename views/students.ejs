@@ -1,0 +1,192 @@
+<%- include('partials_header') %>
+
+<div class="two-column">
+  <section class="panel">
+    <div class="panel-heading">
+      <div>
+        <h2>Add a student</h2>
+        <p class="muted">Create a student profile and QR identity.</p>
+      </div>
+    </div>
+    <form method="post" action="/students" class="form-grid">
+      <input type="hidden" name="csrf_token" value="<%= csrfToken %>">
+      <input type="hidden" name="action" value="add">
+      <div><label>Student ID *</label><input name="student_id" placeholder="STU004" required maxlength="40"></div>
+      <div><label>Full name *</label><input name="full_name" placeholder="Student name" required maxlength="120"></div>
+      <div><label>Department *</label><input name="department" placeholder="CSE" required maxlength="80"></div>
+      <div><label>Class / Year</label><input name="class_name" placeholder="BCA 1st Year" maxlength="80"></div>
+      <div class="span-2"><label>Email</label><input type="email" name="email" placeholder="student@example.com" maxlength="120"></div>
+      <div class="span-2"><button class="btn primary" type="submit">+ Add student</button></div>
+    </form>
+  </section>
+
+  <section class="panel info-panel">
+    <div class="info-icon">▦</div>
+    <h2>Student QR codes</h2>
+    <p>Each QR code contains the student's unique ID. Print or download the code and let the student present it at the entry/exit scanner.</p>
+    <p class="small muted">QR images are generated in the browser. Student records are stored in MongoDB.</p>
+  </section>
+</div>
+
+<section class="panel">
+  <div class="panel-heading">
+    <div>
+      <h2>Student directory</h2>
+      <p class="muted"><%= students.length %> student(s) shown</p>
+    </div>
+    <form class="search-form" method="get" action="/students">
+      <input name="q" value="<%= q %>" placeholder="Search students...">
+      <button class="btn secondary" type="submit">Search</button>
+    </form>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Student</th>
+          <th>Student ID</th>
+          <th>Department / Class</th>
+          <th>Campus Status</th>
+          <th>QR Code</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (!students.length) { %>
+          <tr><td colspan="6" class="empty">No students found.</td></tr>
+        <% } %>
+        <% students.forEach(s => { %>
+          <tr>
+            <td>
+              <strong><%= s.full_name %></strong>
+              <div class="muted small"><%= s.email || '' %></div>
+            </td>
+            <td><%= s.student_id %></td>
+            <td>
+              <%= s.department %>
+              <div class="muted small"><%= s.class_name || '' %></div>
+            </td>
+            <td>
+              <% if (s.current_status === 'INSIDE') { %>
+                <span class="status entry">INSIDE</span>
+              <% } else if (s.current_status === 'OUTSIDE') { %>
+                <span class="status exit">OUTSIDE</span>
+              <% } else { %>
+                <span class="status neutral">NOT SCANNED</span>
+              <% } %>
+            </td>
+            <td>
+              <div class="qr-cell">
+                <div class="student-qr" data-student="<%= s.student_id %>"></div>
+                <div style="display:flex;flex-direction:column;gap:5px">
+                  <button type="button" class="mini-btn" onclick="printQr(this)">Print</button>
+                  <button type="button" class="mini-btn" onclick="downloadQr(this)">Save PNG</button>
+                </div>
+              </div>
+            </td>
+            <td>
+              <div style="display:flex;gap:6px;align-items:center">
+                <button
+                  type="button"
+                  class="mini-btn"
+                  onclick='openEditModal(<%- JSON.stringify({
+                    student_id: s.student_id,
+                    full_name: s.full_name,
+                    department: s.department,
+                    class_name: s.class_name || "",
+                    email: s.email || ""
+                  }) %>)'
+                >Edit</button>
+                <form method="post" action="/students" onsubmit="return confirm('Delete this student? Students with attendance history cannot be deleted.');">
+                  <input type="hidden" name="csrf_token" value="<%= csrfToken %>">
+                  <input type="hidden" name="action" value="delete">
+                  <input type="hidden" name="student_id" value="<%= s.student_id %>">
+                  <button class="mini-btn danger" type="submit">Delete</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- Edit Student Modal -->
+<div id="editModal" class="modal-backdrop" style="display:none">
+  <div class="modal-card">
+    <div class="panel-heading" style="margin-bottom:14px">
+      <div>
+        <h2>Edit student</h2>
+        <p class="muted small" id="editStudentSubtitle"></p>
+      </div>
+      <button type="button" class="mini-btn" onclick="closeEditModal()">✕ Close</button>
+    </div>
+    <form method="post" action="/students" class="form-grid">
+      <input type="hidden" name="csrf_token" value="<%= csrfToken %>">
+      <input type="hidden" name="action" value="edit">
+      <input type="hidden" name="student_id" id="edit_student_id">
+      <div class="span-2"><label>Full name *</label><input name="full_name" id="edit_full_name" required maxlength="120"></div>
+      <div><label>Department *</label><input name="department" id="edit_department" required maxlength="80"></div>
+      <div><label>Class / Year</label><input name="class_name" id="edit_class_name" maxlength="80"></div>
+      <div class="span-2"><label>Email</label><input type="email" name="email" id="edit_email" maxlength="120"></div>
+      <div class="span-2" style="display:flex;gap:10px;justify-content:flex-end;margin-top:6px">
+        <button type="button" class="btn secondary" onclick="closeEditModal()">Cancel</button>
+        <button type="submit" class="btn primary">Save changes</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+document.querySelectorAll('.student-qr').forEach(el => {
+  new QRCode(el, {
+    text: el.dataset.student,
+    width: 76,
+    height: 76,
+    colorDark: '#10233f',
+    colorLight: '#ffffff',
+    correctLevel: QRCode.CorrectLevel.M
+  });
+});
+
+function printQr(button) {
+  const row = button.closest('tr');
+  const qr = row.querySelector('.student-qr').innerHTML;
+  const name = row.querySelector('strong').textContent;
+  const id = row.children[1].textContent.trim();
+  const w = window.open('', '_blank', 'width=420,height=500');
+  w.document.write('<html><head><title>Student QR</title></head><body style="font-family:Arial;text-align:center;padding:30px"><h2>' + name + '</h2><p>' + id + '</p>' + qr + '<p>Student Entry & Exit Attendance</p><script>window.onload=()=>window.print()<\/script></body></html>');
+  w.document.close();
+}
+
+function downloadQr(button) {
+  const row = button.closest('tr');
+  const id = row.children[1].textContent.trim();
+  const canvas = row.querySelector('.student-qr canvas');
+  const img = row.querySelector('.student-qr img');
+  const url = canvas ? canvas.toDataURL('image/png') : (img ? img.src : '');
+  if (!url) return;
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = id + '_QR.png';
+  a.click();
+}
+
+function openEditModal(student) {
+  document.getElementById('editStudentSubtitle').textContent = 'Student ID: ' + student.student_id;
+  document.getElementById('edit_student_id').value = student.student_id;
+  document.getElementById('edit_full_name').value = student.full_name;
+  document.getElementById('edit_department').value = student.department;
+  document.getElementById('edit_class_name').value = student.class_name;
+  document.getElementById('edit_email').value = student.email;
+  document.getElementById('editModal').style.display = 'grid';
+}
+
+function closeEditModal() {
+  document.getElementById('editModal').style.display = 'none';
+}
+</script>
+
+<%- include('partials_footer') %>

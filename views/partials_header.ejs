@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= pageTitle || 'Dashboard' %> | Student Attendance</title>
+  <link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <a class="logo" href="/dashboard">
+      <span class="brand-mark small-mark">QR</span>
+      <span>Campus<span class="logo-sub">Attendance</span></span>
+    </a>
+    <nav>
+      <a class="<%= currentPath.startsWith('/dashboard') ? 'active' : '' %>" href="/dashboard">▦ &nbsp; Dashboard</a>
+      <a class="<%= currentPath.startsWith('/students') ? 'active' : '' %>" href="/students">♙ &nbsp; Students</a>
+      <a class="<%= currentPath.startsWith('/scanner') ? 'active' : '' %>" href="/scanner">▣ &nbsp; QR Scanner</a>
+      <a class="<%= currentPath.startsWith('/attendance') ? 'active' : '' %>" href="/attendance">☷ &nbsp; Attendance Logs</a>
+    </nav>
+    <div class="sidebar-bottom">
+      <a href="/logout">↪ &nbsp; Sign out</a>
+    </div>
+  </aside>
+  <main class="main-content">
+    <header class="topbar">
+      <div>
+        <div class="eyebrow">STUDENT ENTRY &amp; EXIT</div>
+        <h1><%= pageTitle || 'Dashboard' %></h1>
+      </div>
+      <div class="user-pill">● &nbsp; <%= adminUsername %></div>
+    </header>
+    <% if (flash) { %>
+      <div class="alert <%= flash.type %>"><%= flash.message %></div>
+    <% } %>

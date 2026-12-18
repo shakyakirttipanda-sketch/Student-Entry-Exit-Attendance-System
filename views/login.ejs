@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin Login</title>
+  <link rel="stylesheet" href="/assets/style.css">
+</head>
+<body class="auth-bg">
+<main class="auth-card">
+  <div class="brand-mark">QR</div>
+  <h1>Student Attendance</h1>
+  <p class="muted">Administrator sign in</p>
+  <% if (flash) { %>
+    <div class="alert <%= flash.type %>"><%= flash.message %></div>
+  <% } %>
+  <% if (error) { %>
+    <div class="alert error"><%= error %></div>
+  <% } %>
+  <% if (adminCount === 0) { %>
+    <div class="alert info">First time here? <a href="/install">Create the administrator account</a>.</div>
+  <% } %>
+  <form method="post" action="/login">
+    <input type="hidden" name="csrf_token" value="<%= csrfToken %>">
+    <label>Username</label>
+    <input name="username" required autocomplete="username">
+    <label>Password</label>
+    <input type="password" name="password" required autocomplete="current-password">
+    <button class="btn primary full" type="submit">Sign in</button>
+  </form>
+</main>
+</body>
+</html>

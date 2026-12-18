@@ -1,0 +1,72 @@
+<%- include('partials_header') %>
+
+<section class="panel">
+  <div class="panel-heading">
+    <div>
+      <h2>Attendance records</h2>
+      <p class="muted">Filter, review and export student attendance.</p>
+    </div>
+    <a class="btn success" href="/export?from=<%= encodeURIComponent(from) %>&amp;to=<%= encodeURIComponent(to) %>&amp;status=<%= encodeURIComponent(statusFilter) %>&amp;q=<%= encodeURIComponent(q) %>">↓ Export Excel CSV</a>
+  </div>
+
+  <form method="get" action="/attendance" class="filter-form">
+    <div>
+      <label>From date</label>
+      <input type="date" name="from" value="<%= from %>">
+    </div>
+    <div>
+      <label>To date</label>
+      <input type="date" name="to" value="<%= to %>">
+    </div>
+    <div>
+      <label>Status</label>
+      <select name="status">
+        <option value="ALL" <%= statusFilter === 'ALL' ? 'selected' : '' %>>All statuses</option>
+        <option value="ENTRY" <%= statusFilter === 'ENTRY' ? 'selected' : '' %>>ENTRY only</option>
+        <option value="EXIT" <%= statusFilter === 'EXIT' ? 'selected' : '' %>>EXIT only</option>
+      </select>
+    </div>
+    <div>
+      <label>Student search</label>
+      <input name="q" value="<%= q %>" placeholder="Name or ID">
+    </div>
+    <button class="btn secondary" type="submit">Apply filters</button>
+    <a class="btn ghost" href="/attendance">Reset</a>
+  </form>
+
+  <div class="results-note"><%= records.length %> record(s) found.</div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Student</th>
+          <th>Student ID</th>
+          <th>Department</th>
+          <th>Status</th>
+          <th>Date &amp; time</th>
+          <th>Recorded by</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (!records.length) { %>
+          <tr><td colspan="7" class="empty">No attendance records match these filters.</td></tr>
+        <% } %>
+        <% records.forEach(r => { %>
+          <tr>
+            <td><%= r.id %></td>
+            <td><strong><%= r.full_name %></strong></td>
+            <td><%= r.student_id %></td>
+            <td><%= r.department %></td>
+            <td><span class="status <%= r.status.toLowerCase() %>"><%= r.status %></span></td>
+            <td><%= formatDateTime(r.scanned_at) %></td>
+            <td><%= r.username %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<%- include('partials_footer') %>

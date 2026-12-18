@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Set up administrator</title>
+  <link rel="stylesheet" href="/assets/style.css">
+</head>
+<body class="auth-bg">
+<main class="auth-card">
+  <div class="brand-mark">QR</div>
+  <h1>Set up administrator</h1>
+  <p class="muted">Create the first administrator account for your attendance system.</p>
+  <% if (message) { %>
+    <div class="alert error"><%= message %></div>
+  <% } %>
+  <form method="post" action="/install">
+    <input type="hidden" name="csrf_token" value="<%= csrfToken %>">
+    <label>Username</label>
+    <input name="username" required minlength="3" maxlength="60" autocomplete="username">
+    <label>Password (minimum 10 characters)</label>
+    <input type="password" name="password" required minlength="10" autocomplete="new-password">
+    <button class="btn primary full" type="submit">Create administrator</button>
+  </form>
+  <p class="small muted">After setup, sign in with the account you created. Connected to MongoDB (<code>student_attendance</code>).</p>
+</main>
+</body>
+</html>
